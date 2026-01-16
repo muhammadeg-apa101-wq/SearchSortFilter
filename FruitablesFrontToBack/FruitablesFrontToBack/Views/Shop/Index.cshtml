@@ -1,0 +1,96 @@
+﻿@model FruitablesFrontToBack.ViewModels.ShopVMs.ShopIndexVM
+
+@{
+    var selectedCategory = Model.SelectedCategoryId;
+    var currentSort = Model.Sort ?? "";
+    var currentMax = Model.MaxPrice?.ToString() ?? "";
+}
+
+
+<form method="get" class="mb-4" id="filterForm">
+    <input type="hidden" name="categoryId" value="@selectedCategory" />
+    <div class="row g-2 align-items-center">
+        <div class="col-auto">
+            <label for="sortSelect" class="form-label">Sort</label>
+            <select id="sortSelect" name="sort" class="form-select" onchange="document.getElementById('filterForm').submit();">
+                <option value="">Default</option>
+                <option value="price_desc" selected="@(currentSort == "price_desc" ? "selected" : null)">Price: High → Low</option>
+                <option value="price_asc" selected="@(currentSort == "price_asc" ? "selected" : null)">Price: Low → High</option>
+                <option value="name_asc" selected="@(currentSort == "name_asc" ? "selected" : null)">Name: A → Z</option>
+                <option value="name_desc" selected="@(currentSort == "name_desc" ? "selected" : null)">Name: Z → A</option>
+            </select>
+        </div>
+
+        <div class="col-auto ms-3">
+            <label for="rangeInput" class="form-label">Max price: <output id="priceOutput">@Model.MaxPrice ?? 0</output></label>
+            <input type="range" class="form-range" id="rangeInput" name="maxPrice" min="0" max="500" value="@(Model.MaxPrice ?? 500)" oninput="priceOutput.value=value" />
+        </div>
+
+        <div class="col-auto ms-3">
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <a asp-action="Index" class="btn btn-link">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="row">
+    <div class="col-lg-3">
+        <h4>Categories</h4>
+        <ul class="list-unstyled">
+            <li>
+                <a asp-action="Index" class="@(selectedCategory == null ? "fw-bold" : "")">All</a>
+            </li>
+            @foreach (var cat in Model.Categories)
+            {
+                <li>
+                    <a asp-action="Index"
+                       asp-route-categoryId="@cat.Id"
+                       asp-route-sort="@Model.Sort"
+                       asp-route-maxPrice="@Model.MaxPrice"
+                       class="@(selectedCategory == cat.Id ? "fw-bold" : "")">
+                        @cat.Name
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+
+    <div class="col-lg-9">
+        <div class="row g-4">
+            @foreach (var item in Model.Products)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        <img src="~/img/@item.ImageUrl" class="card-img-top" alt="@item.Name" />
+                        <div class="card-body">
+                            <div class="mb-2 small text-muted">@item.Category?.Name ?? "Uncategorized"</div>
+                            <h5 class="card-title">@item.Name</h5>
+                            <p class="card-text">@item.Description</p>
+                        </div>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <strong>$@item.Price</strong>
+                            <a href="#" class="btn btn-outline-primary btn-sm">Add</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var slider = document.getElementById('rangeInput');
+        var out = document.getElementById('priceOutput');
+        if (slider && out) { out.value = slider.value; }
+
+        
+        var timeout;
+        slider?.addEventListener('input', function () {
+            clearTimeout(timeout);
+            timeout = setTimeout(function () {
+                document.getElementById('filterForm')?.submit();
+            }, 600);
+        });
+    })();
+</script>
